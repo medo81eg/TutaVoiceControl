@@ -49,9 +49,23 @@ BUTTONS = {  # spoken name -> possible on-screen labels
     "close": ["close", "إغلاق", "اغلاق"], "إغلاق": ["إغلاق", "close"],
 }
 WAKE = ["hi tuta", "all tuta", "يا توتا", "ya tuta", "توتا", "tuta"]
-CONFIRM_WORDS = ["نعم", "ايوه", "أيوه", "متأكد", "yes", "confirm", "ok"]
+# Confirmation must be a standalone affirmative response. Never treat
+# "مش متأكد" / "لا، متأكدش" as approval for shutdown or sleep.
+CONFIRM_PHRASES = {"نعم", "ايوه", "yes", "confirm", "ok", "تمام", "موافق"}
+CANCEL_PHRASES = {"لا", "لأ", "لا شكرا", "الغاء", "إلغاء", "cancel", "no",
+                  "مش متأكد", "لست متأكدا", "not sure"}
 pending_confirm = None  # callable waiting for a spoken yes
 last_parsed = None  # last command, repeated by "do it"
+
+
+def confirmation_choice(text):
+    """Return True for a clear standalone yes, False for no/cancel, else None."""
+    value = norm(text)
+    if value in {norm(x) for x in CONFIRM_PHRASES}:
+        return True
+    if value in {norm(x) for x in CANCEL_PHRASES}:
+        return False
+    return None
 
 
 def norm(text):
@@ -276,7 +290,10 @@ def listen_loop():
                     audio = np.concatenate(buf); buf, silent = [], 0
                     if len(audio) < sr // 3:
                         continue
-                    def hear(lang=CONFIG.get("language")):
+                    def hear(lang=CONFIG.get("language", "auto")):
+                        # faster-whisper uses None for automatic language detection.
+                        if lang in ("auto", ""):
+                            lang = None
                         segments, _ = model.transcribe(
                             audio, vad_filter=True, beam_size=2, condition_on_previous_text=False, language=lang,
                             initial_prompt="Hi Tuta. Open folder D. Open YouTube. "
@@ -288,9 +305,19 @@ def listen_loop():
                         continue
                     print("Heard:", text, flush=True)
                     global pending_confirm
-                    if pending_confirm and any(norm(w) in norm(text) for w in CONFIRM_WORDS):
-                        pending_confirm(); pending_confirm = None; continue
-                    pending_confirm = None
+                    if pending_confirm:
+                        choice = confirmation_choice(text)
+                        if choice is True:
+                            pending_confirm()
+                            pending_confirm = None
+                            continue
+                        if choice is False:
+                            pending_confirm = None
+                            speak("تم إلغاء العملية")
+                            continue
+                        # Unrelated speech must never approve a dangerous action.
+                        speak("لم أفهم التأكيد. قل نعم للتنفيذ أو لا للإلغاء")
+                        continue
                     was_armed, armed = armed, False
                     parsed = parse(("tuta " + text) if was_armed else text)
                     greet = {"hi", "all", "يا", "ya", "", "."}
@@ -335,6 +362,14 @@ def self_test():
     }
     for text, want in cases.items():
         got = parse(text)
+        assert got == want, (text, got, want)
+    confirmation_cases = {
+        "نعم": True, "ايوه": True, "yes": True, "تمام": True,
+        "لا": False, "مش متأكد": False, "لا شكرا": False,
+        "not sure": None, "نعم نفذ الأمر": None, "متأكد": None,
+    }
+    for text, want in confirmation_cases.items():
+        got = confirmation_choice(text)
         assert got == want, (text, got, want)
     print("self-test ok")
 
