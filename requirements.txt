@@ -1,0 +1,6 @@
+faster-whisper
+sounddevice
+numpy
+pyautogui
+pywinauto
+pyttsx3
