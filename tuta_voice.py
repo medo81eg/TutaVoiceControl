@@ -281,12 +281,15 @@ def listen_loop():
     with sd.InputStream(samplerate=sr, channels=1, dtype="float32") as stream:
         while True:
             chunk, _ = stream.read(sr // 10)  # 0.1s
-            loud = float(np.abs(chunk).mean()) > 0.012
+            loud = float(np.sqrt(np.mean(chunk * chunk))) > float(CONFIG.get("voice_threshold", 0.008))
             if loud:
                 buf.append(chunk[:, 0]); silent = 0
             elif buf:
+                # Keep quiet frames after speech so short pauses between words
+                # do not cause Whisper to receive a chopped-up audio signal.
+                buf.append(chunk[:, 0])
                 silent += 1
-                if silent >= 7:  # 0.7s of silence ends the utterance
+                if silent >= 10:  # 1.0s of silence ends the utterance
                     audio = np.concatenate(buf); buf, silent = [], 0
                     if len(audio) < sr // 3:
                         continue
@@ -296,9 +299,9 @@ def listen_loop():
                             lang = None
                         segments, _ = model.transcribe(
                             audio, vad_filter=True, beam_size=2, condition_on_previous_text=False, language=lang,
-                            initial_prompt="Hi Tuta. Open folder D. Open YouTube. "
-                                           "Open Downloads. Open Documents. "
-                                           "Click next. Close window.")
+                            initial_prompt="يا توتا افتح جوجل كروم افتح يوتيوب افتح التنزيلات "
+                                           "اكتب مرحبا اضغط التالي. Hey Tuta, open Google Chrome, "
+                                           "open YouTube, open Downloads, click next.")
                         return " ".join(s.text for s in segments).strip()
                     text = hear()
                     if not text:
@@ -320,7 +323,9 @@ def listen_loop():
                         continue
                     was_armed, armed = armed, False
                     parsed = parse(("tuta " + text) if was_armed else text)
-                    greet = {"hi", "all", "يا", "ya", "", "."}
+                    # The wake word can be recognized as its own utterance.
+                    # Arm the next utterance instead of requiring one breath.
+                    greet = {"hi", "hey", "all", "يا", "ya", "tuta", "tutta", "توتا", "", "."}
                     rest = norm(text)
                     for w in WAKE:
                         rest = rest.replace(norm(w), " ")
