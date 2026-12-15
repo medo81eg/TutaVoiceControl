@@ -11,5 +11,5 @@
   "model": "small",
   "speak_replies": true,
   "wake_required": true,
-  "language": "en"
+  "language": "auto"
 }
