@@ -13,15 +13,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Restore
-        run: dotnet restore JarvisAI.sln
-      - name: Build
-        run: dotnet build JarvisAI.sln --configuration Release --no-restore -p:Platform=x64
+      - name: Restore and build with Visual Studio MSBuild
+        run: msbuild JarvisAI.sln /restore /m /p:Configuration=Release /p:Platform=x64
       - name: Publish Windows x64 folder
-        run: dotnet publish JarvisAI/JarvisAI.csproj --configuration Release --no-restore -p:Platform=x64 -p:WindowsPackageType=None -o "${{ github.workspace }}/artifacts/OMAR"
+        run: msbuild JarvisAI/JarvisAI.csproj /t:Publish /p:Configuration=Release /p:Platform=x64 /p:WindowsPackageType=None /p:PublishDir="${{ github.workspace }}/artifacts/OMAR/"
       - name: Upload OMAR Windows build
         uses: actions/upload-artifact@v4
         with:
