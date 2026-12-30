@@ -5,6 +5,7 @@ on:
     paths:
       - 'JarvisAI/**'
       - 'JarvisAI.sln'
+      - 'global.json'
       - '.github/workflows/jarvis-windows-build.yml'
   workflow_dispatch:
 jobs:
