@@ -33,14 +33,14 @@ public sealed partial class MainWindow : Window
         AddMessage(prompt, true);
         PromptBox.Text = string.Empty;
         ConnectionStatus.Text = "● عمر بيفكر...";
-        ConnectionStatus.Foreground = Microsoft.UI.Colors.Gold;
+        ConnectionStatus.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Gold);
         try { AddMessage(await _assistant.AskAsync(prompt), false); }
         catch (TaskCanceledException) { AddMessage("الاتصال أخد وقت أطول من المتوقع. راجع الإنترنت وحاول تاني.", false); }
         catch (Exception ex) { AddMessage($"حصل خطأ: {ex.Message}", false); }
         finally
         {
             ConnectionStatus.Text = "● جاهز";
-            ConnectionStatus.Foreground = Microsoft.UI.Colors.LightGreen;
+            ConnectionStatus.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.LightGreen);
         }
     }
 
