@@ -19,3 +19,12 @@ jobs:
         run: dotnet restore JarvisAI.sln
       - name: Build
         run: dotnet build JarvisAI.sln --configuration Release --no-restore -p:Platform=x64
+      - name: Publish Windows x64 folder
+        run: dotnet publish JarvisAI/JarvisAI.csproj --configuration Release --no-restore -p:Platform=x64 -p:WindowsPackageType=None -o "${{ github.workspace }}/artifacts/OMAR"
+      - name: Upload OMAR Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMAR-Windows-x64
+          path: artifacts/OMAR/
+          if-no-files-found: error
+          retention-days: 14
