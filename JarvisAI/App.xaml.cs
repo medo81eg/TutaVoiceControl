@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
-namespace JarvisAI;
+
+namespace OmarAI;
+
 public partial class App : Application
 {
     private Window? _window;
