@@ -1,4 +1,4 @@
-name: Jarvis Windows Build
+name: OMAR Windows Build
 on:
   push:
     branches: [jarvis-winui3-foundation]
