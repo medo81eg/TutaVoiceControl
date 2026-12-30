@@ -15,7 +15,7 @@ public sealed partial class MainWindow : Window
     private async void Send_Click(object sender, RoutedEventArgs e) => await SendPromptAsync();
     private async void PromptBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter && !Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
+        if (e.Key == VirtualKey.Enter)
         {
             e.Handled = true;
             await SendPromptAsync();
