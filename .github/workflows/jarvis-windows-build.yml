@@ -1,0 +1,21 @@
+name: Jarvis Windows Build
+on:
+  push:
+    branches: [jarvis-winui3-foundation]
+    paths:
+      - 'JarvisAI/**'
+      - 'JarvisAI.sln'
+      - '.github/workflows/jarvis-windows-build.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore JarvisAI.sln
+      - name: Build
+        run: dotnet build JarvisAI.sln --configuration Release --no-restore -p:Platform=x64
