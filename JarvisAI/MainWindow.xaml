@@ -1,0 +1,57 @@
+<Window x:Class="JarvisAI.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Jarvis AI Desktop">
+  <Grid Background="#0D111B">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="#121927" Padding="18">
+      <StackPanel Spacing="18">
+        <StackPanel Spacing="4">
+          <TextBlock Text="JARVIS" FontSize="25" FontWeight="Bold" Foreground="#F2F6FF"/>
+          <TextBlock Text="AI DESKTOP" FontSize="11" CharacterSpacing="220" Foreground="#7D91B5"/>
+        </StackPanel>
+        <Button Content="＋  محادثة جديدة" HorizontalAlignment="Stretch" Click="NewChat_Click"/>
+        <TextBlock Text="WORKSPACE" Foreground="#7185A8" FontSize="11"/>
+        <Button Content="◉  المساعد" HorizontalAlignment="Stretch"/>
+        <Button Content="▤  الذاكرة" HorizontalAlignment="Stretch" Click="Memory_Click"/>
+        <Button Content="⚙  الإعدادات" HorizontalAlignment="Stretch" Click="Settings_Click"/>
+        <Border Background="#1B2940" CornerRadius="10" Padding="12" Margin="0,18,0,0">
+          <StackPanel Spacing="6">
+            <TextBlock Text="وضع التشغيل" Foreground="#9DB1D2"/>
+            <TextBlock Text="Hybrid" FontSize="18" FontWeight="SemiBold" Foreground="#75D6B0"/>
+            <TextBlock Text="محلي + سحابي" FontSize="12" Foreground="#8295B5"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="ConnectionStatus" Text="● جاهز للبدء" Foreground="#75D6B0" FontSize="12"/>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Column="1" Padding="28">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid>
+        <StackPanel Spacing="4">
+          <TextBlock Text="مساعدك الشخصي" FontSize="26" FontWeight="SemiBold" Foreground="#F2F6FF"/>
+          <TextBlock Text="اكتب طلبك أو استخدم زر الميكروفون" Foreground="#8EA0BE"/>
+        </StackPanel>
+        <Border HorizontalAlignment="Right" Background="#17243A" CornerRadius="18" Padding="12,7">
+          <TextBlock Text="● HYBRID MODE" Foreground="#75D6B0" FontSize="11"/>
+        </Border>
+      </Grid>
+      <ScrollViewer Grid.Row="1" x:Name="ChatScroll" Margin="0,24,0,20">
+        <StackPanel x:Name="MessagesPanel" Spacing="14">
+          <Border Background="#17243A" CornerRadius="14" Padding="18" MaxWidth="720" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
+              <TextBlock Text="أهلًا! أنا Jarvis." FontSize="19" FontWeight="SemiBold" Foreground="#F2F6FF"/>
+              <TextBlock Text="دي النسخة التأسيسية من التطبيق. أقدر حاليًا أفتح بعض تطبيقات Windows وأجهز الاتصال بمزود ذكاء اصطناعي هجين." TextWrapping="Wrap" Foreground="#C0CCE0"/>
+              <TextBlock Text="جرّب: افتح المفكرة أو افتح الحاسبة." Foreground="#75D6B0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <Border Grid.Row="2" Background="#172236" BorderBrush="#2A3B58" BorderThickness="1" CornerRadius="16" Padding="12">
+        <Grid ColumnSpacing="10">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBox x:Name="PromptBox" PlaceholderText="اكتب لـ Jarvis..." AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="120" KeyDown="PromptBox_KeyDown"/>
+          <Button Grid.Column="1" Content="🎙" MinWidth="48" Click="Voice_Click"/>
+          <Button Grid.Column="2" Content="إرسال  ➤" MinWidth="90" Click="Send_Click"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
