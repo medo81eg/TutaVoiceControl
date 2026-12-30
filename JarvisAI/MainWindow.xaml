@@ -22,7 +22,7 @@
         <TextBlock x:Name="ConnectionStatus" Text="● جاهز للبدء" Foreground="#75D6B0" FontSize="12"/>
       </StackPanel>
     </Border>
-    <Grid Grid.Column="1" Padding="28">
+    <Grid Grid.Column="1" Margin="28">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <Grid>
         <StackPanel Spacing="4">
